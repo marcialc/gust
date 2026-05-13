@@ -1,4 +1,4 @@
-name = "gust-platform"
+name = "gust"
 compatibility_date = "2025-05-12"
 compatibility_flags = ["nodejs_compat"]
 main = "./server.ts"
