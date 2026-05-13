@@ -12,6 +12,7 @@
     "typegen": "wrangler types"
   },
   "dependencies": {
+    "@cloudflare/kumo": "^2.1.0",
     "@remix-run/cloudflare": "^2.15.2",
     "@remix-run/react": "^2.15.2",
     "class-variance-authority": "^0.7.1",
