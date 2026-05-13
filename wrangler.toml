@@ -1,0 +1,26 @@
+name = "gust-platform"
+compatibility_date = "2025-05-12"
+compatibility_flags = ["nodejs_compat"]
+main = "./server.ts"
+
+# Static assets produced by `remix vite:build`
+[assets]
+directory = "./build/client"
+
+# Platform database — users, projects, deployments
+# For real deploys: run `wrangler d1 create gust-platform` and replace database_id below.
+# The placeholder UUID below is enough for `remix vite:dev` (miniflare simulates D1 locally).
+[[d1_databases]]
+binding = "DB"
+database_name = "gust-platform"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Session storage — replace `id` with the value from `wrangler kv:namespace create SESSIONS`.
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "0000000000000000000000000000000a"
+
+# Vars are loaded from .dev.vars in development, and from secrets in prod.
+# See .dev.vars.example.
+[vars]
+APP_URL = "http://localhost:5173"

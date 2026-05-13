@@ -1,0 +1,14 @@
+# Cloudflare OAuth app credentials (create at https://dash.cloudflare.com/profile/api-tokens)
+CLOUDFLARE_CLIENT_ID=
+CLOUDFLARE_CLIENT_SECRET=
+
+# GitHub App used to clone repos and subscribe to push webhooks
+GITHUB_APP_ID=
+GITHUB_APP_PRIVATE_KEY=
+GITHUB_WEBHOOK_SECRET=
+
+# 32-byte random string — `openssl rand -hex 32`
+SESSION_SECRET=
+
+# 32-byte random hex string used for AES-GCM token encryption — `openssl rand -hex 32`
+ENCRYPTION_KEY=
