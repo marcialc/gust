@@ -8,17 +8,15 @@ main = "./server.ts"
 directory = "./build/client"
 
 # Platform database — users, projects, deployments
-# For real deploys: run `wrangler d1 create gust-platform` and replace database_id below.
-# The placeholder UUID below is enough for `remix vite:dev` (miniflare simulates D1 locally).
 [[d1_databases]]
 binding = "DB"
 database_name = "gust-platform"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f81e8b2a-fec8-44bc-8bd9-5a4c4f4d2cb7"
 
-# Session storage — replace `id` with the value from `wrangler kv:namespace create SESSIONS`.
+# Session storage
 [[kv_namespaces]]
 binding = "SESSIONS"
-id = "0000000000000000000000000000000a"
+id = "de3970870bfe4659bae58279fae35c6d"
 
 # Vars are loaded from .dev.vars in development, and from secrets in prod.
 # See .dev.vars.example.
