@@ -3,14 +3,9 @@ import { redirect, type LoaderFunctionArgs } from "@remix-run/cloudflare";
 import {
   commitSession,
   destroySession,
-  encryptToken,
   getSession,
 } from "~/lib/auth.server";
-import {
-  exchangeCodeForToken,
-  getCurrentUser,
-  listAccounts,
-} from "~/lib/cloudflare.server";
+import { exchangeCode, getViewer } from "~/lib/github.server";
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const env = context.cloudflare.env;
@@ -35,69 +30,42 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   }
   session.unset("oauthState");
 
-  if (!env.CLOUDFLARE_CLIENT_ID || !env.CLOUDFLARE_CLIENT_SECRET) {
-    throw new Response("Cloudflare OAuth is not configured", { status: 500 });
-  }
-  if (!env.ENCRYPTION_KEY) {
-    throw new Response("ENCRYPTION_KEY is not configured", { status: 500 });
+  if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET) {
+    throw new Response("GitHub OAuth is not configured", { status: 500 });
   }
 
   const appUrl = env.APP_URL ?? url.origin;
-  const tokens = await exchangeCodeForToken({
+  const accessToken = await exchangeCode({
     code,
-    clientId: env.CLOUDFLARE_CLIENT_ID,
-    clientSecret: env.CLOUDFLARE_CLIENT_SECRET,
+    clientId: env.GITHUB_OAUTH_CLIENT_ID,
+    clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET,
     redirectUri: `${appUrl}/auth/callback`,
   });
 
-  const [cfUser, accounts] = await Promise.all([
-    getCurrentUser(tokens.access_token),
-    listAccounts(tokens.access_token),
-  ]);
-  const primaryAccount = accounts[0];
-  if (!primaryAccount) {
-    return redirect("/?error=no_account");
-  }
+  const viewer = await getViewer(accessToken);
+  const githubUserId = String(viewer.id);
 
-  const encryptedAccess = await encryptToken(tokens.access_token, env.ENCRYPTION_KEY);
-  const encryptedRefresh = tokens.refresh_token
-    ? await encryptToken(tokens.refresh_token, env.ENCRYPTION_KEY)
-    : null;
-
-  const fullName = [cfUser.first_name, cfUser.last_name]
-    .filter(Boolean)
-    .join(" ")
-    .trim() || null;
-
-  // Upsert user row keyed by cloudflare_account_id.
   const existing = await env.DB.prepare(
-    "SELECT id FROM users WHERE cloudflare_account_id = ?",
+    "SELECT id FROM users WHERE github_user_id = ?",
   )
-    .bind(primaryAccount.id)
+    .bind(githubUserId)
     .first<{ id: string }>();
 
   let userId: string;
   if (existing) {
     userId = existing.id;
     await env.DB.prepare(
-      "UPDATE users SET email = ?, name = ?, encrypted_access_token = ?, encrypted_refresh_token = ? WHERE id = ?",
+      "UPDATE users SET email = ?, name = ?, github_username = ? WHERE id = ?",
     )
-      .bind(cfUser.email, fullName, encryptedAccess, encryptedRefresh, userId)
+      .bind(viewer.email, viewer.name, viewer.login, userId)
       .run();
   } else {
     userId = crypto.randomUUID();
     await env.DB.prepare(
-      `INSERT INTO users (id, cloudflare_account_id, email, name, encrypted_access_token, encrypted_refresh_token)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (id, github_user_id, github_username, email, name)
+       VALUES (?, ?, ?, ?, ?)`,
     )
-      .bind(
-        userId,
-        primaryAccount.id,
-        cfUser.email,
-        fullName,
-        encryptedAccess,
-        encryptedRefresh,
-      )
+      .bind(userId, githubUserId, viewer.login, viewer.email, viewer.name)
       .run();
   }
 

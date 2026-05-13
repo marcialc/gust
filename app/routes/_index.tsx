@@ -51,7 +51,7 @@ export default function Landing() {
         </p>
         <Form action="/auth/login" method="post">
           <Button size="lg" type="submit">
-            Login with Cloudflare
+            Continue with GitHub
           </Button>
         </Form>
         <p className="text-xs text-muted-foreground">

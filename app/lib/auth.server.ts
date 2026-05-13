@@ -5,8 +5,6 @@ import {
   type AppLoadContext,
 } from "@remix-run/cloudflare";
 
-import { decryptToken, encryptToken } from "~/lib/crypto.server";
-
 export interface SessionData {
   userId: string;
   oauthState?: string;
@@ -14,11 +12,10 @@ export interface SessionData {
 
 export interface AppUser {
   id: string;
-  cloudflare_account_id: string;
+  github_user_id: string;
+  github_username: string | null;
   email: string;
   name: string | null;
-  encrypted_access_token: string;
-  encrypted_refresh_token: string | null;
   created_at: number;
 }
 
@@ -82,7 +79,7 @@ export async function requireUser(
 
   const env = context.cloudflare.env;
   const user = await env.DB.prepare(
-    "SELECT id, cloudflare_account_id, email, name, encrypted_access_token, encrypted_refresh_token, created_at FROM users WHERE id = ?",
+    "SELECT id, github_user_id, github_username, email, name, created_at FROM users WHERE id = ?",
   )
     .bind(userId)
     .first<AppUser>();
@@ -93,18 +90,3 @@ export async function requireUser(
 
   return user;
 }
-
-/**
- * Returns the decrypted Cloudflare access token for the given user. Use only
- * server-side and never leak this value to the client.
- */
-export async function getCloudflareAccessToken(
-  context: AppLoadContext,
-  user: AppUser,
-): Promise<string> {
-  const key = context.cloudflare.env.ENCRYPTION_KEY;
-  if (!key) throw new Error("ENCRYPTION_KEY is not configured");
-  return decryptToken(user.encrypted_access_token, key);
-}
-
-export { encryptToken, decryptToken };

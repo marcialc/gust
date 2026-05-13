@@ -8,11 +8,17 @@ interface Env {
 
   // Vars / secrets
   APP_URL: string;
-  CLOUDFLARE_CLIENT_ID: string;
-  CLOUDFLARE_CLIENT_SECRET: string;
+
+  // GitHub OAuth (identity) — Client ID + Secret from the GitHub App.
+  GITHUB_OAUTH_CLIENT_ID: string;
+  GITHUB_OAUTH_CLIENT_SECRET: string;
+
+  // GitHub App (server-to-server actions: webhooks, installation tokens).
   GITHUB_APP_ID: string;
   GITHUB_APP_PRIVATE_KEY: string;
   GITHUB_WEBHOOK_SECRET: string;
+
+  // Session signing + at-rest encryption for project env vars.
   SESSION_SECRET: string;
   ENCRYPTION_KEY: string;
 }

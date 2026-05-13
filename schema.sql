@@ -2,16 +2,15 @@
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  cloudflare_account_id TEXT NOT NULL,
+  github_user_id TEXT NOT NULL,
+  github_username TEXT,
   email TEXT NOT NULL,
   name TEXT,
-  encrypted_access_token TEXT NOT NULL,
-  encrypted_refresh_token TEXT,
   created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_cloudflare_account
-  ON users (cloudflare_account_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_github_user_id
+  ON users (github_user_id);
 
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY,
